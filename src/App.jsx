@@ -29,7 +29,7 @@ export default function App() {
   }, [isKiosk]);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 selection:bg-emerald-500 selection:text-slate-950">
+    <div className="min-h-screen bg-[#050508] text-white selection:bg-[#00F59B] selection:text-[#050508] overflow-x-hidden">
       <Hero isKiosk={isKiosk} onToggleKiosk={() => setIsKiosk((prev) => !prev)} />
       <main>
         <Timeline />
@@ -40,17 +40,17 @@ export default function App() {
         <ProjectVote />
         <Guestbook />
       </main>
-      <footer className="border-t border-slate-800/80 py-10 px-6 text-center text-sm text-slate-400">
-        <p className="font-semibold text-slate-200">
+      <footer className="border-t border-white/10 bg-zinc-950/90 py-10 px-4 sm:px-6 text-center text-xs sm:text-sm text-zinc-400">
+        <p className="font-extrabold text-white tracking-wide">
           ONE Innovation Hub • Year In Review 2026
         </p>
-        <p className="mt-1">
+        <p className="mt-1.5">
           Offa, Kwara State •{" "}
           <a
             href="https://oneinnovationhub.com"
             target="_blank"
             rel="noreferrer"
-            className="text-emerald-400 hover:underline"
+            className="text-[#00F59B] font-semibold hover:underline"
           >
             oneinnovationhub.com
           </a>

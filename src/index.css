@@ -5,11 +5,15 @@
     scroll-behavior: smooth;
     background-color: #050508;
     color: #ffffff;
+    overflow-x: hidden;
   }
 
   body {
     background-color: #050508;
-    background-image: radial-gradient(rgba(16, 185, 129, 0.08) 1px, transparent 1px);
+    background-image: radial-gradient(rgba(0, 245, 155, 0.09) 1px, transparent 1px);
     background-size: 28px 28px;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }

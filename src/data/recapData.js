@@ -69,8 +69,7 @@ export const recapVideos = [
     id: "video-1",
     title: "ONEIH 2026 Moments & Girls in ICT Journey",
     badge: "Highlight Reel 01",
-    caption:
-      "",
+    caption: "",
     src: "/videos/ict.mp4",
     poster: "/images/timeline/ict.jpg",
   },
@@ -78,8 +77,7 @@ export const recapVideos = [
     id: "video-2",
     title: "Builders, Presentation & Exhibition Energy",
     badge: "Highlight Reel 02",
-    caption:
-      "",
+    caption: "",
     src: "/videos/vid.mp4",
     poster: "/images/timeline/OneLogoWhite.png",
   },
@@ -100,7 +98,7 @@ export const beforeAfterProjects = [
     track: "Sen. Ashiru Empowerment Alumni",
     beforeTitle: "Plain HTML Layout",
     beforeImg: "/images/before-after/tunde-before.png",
-    afterTitle: "KingSwitch Websites Development ",
+    afterTitle: "KingSwitch Websites Development",
     afterImg: "/images/before-after/tunde-after.png",
     liveUrl: "https://kingswitchtechnologies.vercel.app",
   },

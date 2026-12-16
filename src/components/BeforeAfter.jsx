@@ -2,151 +2,114 @@ import React, { useState } from "react";
 import { beforeAfterProjects } from "../data/recapData";
 
 export default function BeforeAfter() {
-  const [interactiveIdx, setInteractiveIdx] = useState(null);
+  const [activeViews, setActiveViews] = useState({});
+
+  const toggleView = (idx, view) => {
+    setActiveViews((prev) => ({ ...prev, [idx]: view }));
+  };
 
   return (
     <section
       id="before-after"
-      className="py-24 px-6 bg-zinc-950/60 border-y border-white/10"
+      className="py-16 sm:py-24 px-4 sm:px-6 bg-zinc-950/70 border-y border-white/10"
     >
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-16">
-          <span className="px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-widest bg-amber-400/15 text-amber-300 border border-amber-400/40">
-            Real Growth
+      <div className="max-w-7xl mx-auto">
+        <div className="text-center mb-12 sm:mb-16">
+          <span className="px-3.5 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold uppercase tracking-widest bg-amber-400/15 text-amber-300 border border-amber-400/40">
+            Day 1 vs Exhibition Day
           </span>
-          <h2 className="text-4xl md:text-5xl font-black text-white mt-4">
-            “From This... To This... In 3 Months.”
+          <h2 className="text-2xl sm:text-4xl md:text-5xl font-black text-white mt-3 sm:mt-4 leading-tight">
+            From First Line of Code to Live Products
           </h2>
-          <p className="text-zinc-300 mt-3 max-w-2xl mx-auto">
-            Side-by-side transformation of our trainees from their very first plain HTML files to live, deployed web applications.
+          <p className="text-zinc-300 text-sm sm:text-base mt-2.5 sm:mt-3 max-w-2xl mx-auto">
+            Toggle between their earliest starter exercises and the production projects they shipped in 2026.
           </p>
         </div>
 
-        <div className="space-y-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {beforeAfterProjects.map((item, idx) => {
-            const isInteractive = interactiveIdx === idx;
+            const currentView = activeViews[idx] || "after";
+            const isAfter = currentView === "after";
 
             return (
               <div
                 key={idx}
-                className="rounded-3xl bg-zinc-950 border border-white/15 p-6 md:p-8 shadow-2xl"
+                className="rounded-2xl sm:rounded-3xl bg-black border border-white/10 p-4 sm:p-6 flex flex-col justify-between hover:border-amber-400/50 transition shadow-xl"
               >
-                <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-white/10">
-                  <div>
-                    <h3 className="text-2xl font-black text-white">
+                <div>
+                  {/* Header */}
+                  <div className="mb-4">
+                    <h3 className="text-lg sm:text-xl font-black text-white">
                       {item.student}
                     </h3>
-                    <p className="text-sm text-[#00F59B] font-bold">
+                    <p className="text-xs font-bold text-[#00F59B] mt-0.5">
                       {item.track}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  {/* Mobile & Desktop Switcher */}
+                  <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-zinc-900 border border-white/10 mb-4">
                     <button
                       type="button"
-                      onClick={() =>
-                        setInteractiveIdx(isInteractive ? null : idx)
-                      }
-                      className={`px-4 py-2 rounded-xl border text-xs font-extrabold transition cursor-pointer ${
-                        isInteractive
-                          ? "bg-[#00F59B] text-black border-[#00F59B] shadow-[0_0_20px_rgba(0,245,155,0.4)]"
-                          : "bg-zinc-900 hover:bg-zinc-800 border-white/20 text-white"
+                      onClick={() => toggleView(idx, "before")}
+                      className={`py-1.5 px-2 rounded-lg text-xs font-extrabold transition cursor-pointer ${
+                        !isAfter
+                          ? "bg-zinc-700 text-white shadow"
+                          : "text-zinc-400 hover:text-white"
                       }`}
                     >
-                      {isInteractive ? "Lock Scroll Preview" : "Interact Live"}
+                      Day 1 (Before)
                     </button>
-
-                    <a
-                      href={item.liveUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/20 text-xs font-extrabold text-[#00F59B] transition"
+                    <button
+                      type="button"
+                      onClick={() => toggleView(idx, "after")}
+                      className={`py-1.5 px-2 rounded-lg text-xs font-extrabold transition cursor-pointer ${
+                        isAfter
+                          ? "bg-[#00F59B] text-[#050508] shadow"
+                          : "text-zinc-400 hover:text-white"
+                      }`}
                     >
-                      Open Site ↗
-                    </a>
+                      2026 Live (After)
+                    </button>
                   </div>
+
+                  {/* Preview Box */}
+                  <div className="aspect-video rounded-xl sm:rounded-2xl overflow-hidden bg-zinc-950 border border-white/10 relative flex items-center justify-center">
+                    <img
+                      src={isAfter ? item.afterImg : item.beforeImg}
+                      alt={isAfter ? item.afterTitle : item.beforeTitle}
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                      className="w-full h-full object-cover relative z-10"
+                    />
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-gradient-to-br from-zinc-900 to-black">
+                      <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">
+                        {isAfter ? "Live Deployment" : "Starter Exercise"}
+                      </span>
+                      <span className="text-xs sm:text-sm font-bold text-white mt-1">
+                        {isAfter ? item.afterTitle : item.beforeTitle}
+                      </span>
+                    </div>
+                  </div>
+
+                  <p className="text-xs sm:text-sm font-semibold text-zinc-200 mt-3.5 leading-snug">
+                    {isAfter ? item.afterTitle : item.beforeTitle}
+                  </p>
                 </div>
 
-                <div className="grid md:grid-cols-2 gap-6">
-                  {/* BEFORE CARD */}
-                  <div className="rounded-2xl bg-zinc-900/80 border border-rose-500/40 p-4 flex flex-col">
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                        BEFORE
-                      </span>
-                      <span className="text-xs text-zinc-300 font-medium">
-                        {item.beforeTitle}
-                      </span>
-                    </div>
-
-                    <div className="aspect-video rounded-xl overflow-hidden bg-black border border-white/10 relative flex items-center justify-center">
-                      <img
-                        src={item.beforeImg}
-                        alt={item.beforeTitle}
-                        onError={(e) => {
-                          e.currentTarget.style.display = "none";
-                        }}
-                        className="w-full h-full object-cover relative z-10"
-                      />
-                      <div className="text-center p-4">
-                        <p className="font-mono text-xs text-rose-400 font-bold">
-                          &lt;h1&gt;Hello World&lt;/h1&gt;
-                        </p>
-                        <p className="text-xs text-zinc-400 mt-1">
-                          First Plain HTML Week
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* AFTER CARD */}
-                  <div className="rounded-2xl bg-zinc-900/80 border border-[#00F59B]/50 p-4 flex flex-col shadow-[0_0_25px_rgba(0,245,155,0.08)]">
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-[#00F59B]/20 text-[#00F59B] border border-[#00F59B]/40">
-                        AFTER • LIVE
-                      </span>
-                      <span className="text-xs text-white font-semibold">
-                        {item.afterTitle}
-                      </span>
-                    </div>
-
-                    <div className="rounded-xl overflow-hidden bg-black border border-white/15 flex flex-col">
-                      <div className="flex items-center gap-2 px-3 py-2 bg-zinc-900 border-b border-white/10">
-                        <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#00F59B]" />
-                        <span className="ml-2 flex-1 truncate rounded bg-black px-2.5 py-0.5 text-[11px] font-mono text-zinc-300">
-                          {item.liveUrl.replace(/^https?:\/\//, "")}
-                        </span>
-                      </div>
-
-                      <div className="aspect-video relative overflow-hidden bg-black">
-                        <iframe
-                          src={item.liveUrl}
-                          title={`${item.student} - ${item.afterTitle}`}
-                          loading="lazy"
-                          sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-                          className={`w-[250%] h-[250%] origin-top-left scale-[0.4] border-0 bg-white ${
-                            isInteractive
-                              ? "pointer-events-auto"
-                              : "pointer-events-none"
-                          }`}
-                        />
-
-                        {!isInteractive && (
-                          <div
-                            onClick={() => setInteractiveIdx(idx)}
-                            title="Click to interact with live landing page"
-                            className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-0 hover:opacity-100 transition flex items-end justify-center pb-3 cursor-pointer"
-                          >
-                            <span className="px-3.5 py-1 rounded-full bg-black/90 border border-[#00F59B] text-xs font-extrabold text-[#00F59B]">
-                              Click to interact with live site
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
+                <div className="mt-5 pt-3.5 border-t border-white/10 flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                    {isAfter ? "Production Build" : "Beginner Stage"}
+                  </span>
+                  <a
+                    href={item.liveUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs font-extrabold text-amber-300 hover:text-amber-200 shrink-0"
+                  >
+                    Visit Live ↗
+                  </a>
                 </div>
               </div>
             );

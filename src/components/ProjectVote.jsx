@@ -1,133 +1,151 @@
 import React, { useState, useEffect } from "react";
 import { initialProjectsForVote } from "../data/recapData";
 
-const VOTES_KEY = "oneih_2026_votes";
+const STORAGE_KEY = "oneih_2026_votes";
 const USER_VOTED_KEY = "oneih_2026_user_voted";
 
 export default function ProjectVote() {
   const [projects, setProjects] = useState(() => {
-    const saved = localStorage.getItem(VOTES_KEY);
-    return saved ? JSON.parse(saved) : initialProjectsForVote;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : initialProjectsForVote;
+    } catch {
+      return initialProjectsForVote;
+    }
   });
 
   const [votedId, setVotedId] = useState(() => {
-    return localStorage.getItem(USER_VOTED_KEY) || null;
+    try {
+      return localStorage.getItem(USER_VOTED_KEY) || null;
+    } catch {
+      return null;
+    }
   });
 
   const [confirmReset, setConfirmReset] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem(VOTES_KEY, JSON.stringify(projects));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+    } catch {}
   }, [projects]);
 
   const totalVotes = projects.reduce((sum, p) => sum + p.votes, 0);
 
   const handleVote = (id) => {
-    if (votedId) return;
+    if (votedId === id) return;
+
     setProjects((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, votes: p.votes + 1 } : p))
+      prev.map((p) => {
+        if (p.id === id) return { ...p, votes: p.votes + 1 };
+        if (p.id === votedId) return { ...p, votes: Math.max(0, p.votes - 1) };
+        return p;
+      })
     );
     setVotedId(id);
-    localStorage.setItem(USER_VOTED_KEY, id);
+    try {
+      localStorage.setItem(USER_VOTED_KEY, id);
+    } catch {}
   };
 
-  const handleResetPoll = () => {
+  const handleReset = () => {
     if (!confirmReset) {
       setConfirmReset(true);
+      setTimeout(() => setConfirmReset(false), 3500);
       return;
     }
-    localStorage.removeItem(VOTES_KEY);
-    localStorage.removeItem(USER_VOTED_KEY);
     setProjects(initialProjectsForVote);
     setVotedId(null);
     setConfirmReset(false);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(USER_VOTED_KEY);
+    } catch {}
   };
 
   return (
-    <section id="vote" className="py-24 px-6 max-w-5xl mx-auto">
-      <div className="text-center mb-12">
-        <span className="px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-widest bg-amber-400/20 text-amber-300 border border-amber-400/40">
-          Live Exhibition Poll
+    <section id="vote" className="py-16 sm:py-24 px-4 sm:px-6 max-w-5xl mx-auto">
+      <div className="text-center mb-10 sm:mb-14">
+        <span className="px-3.5 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold uppercase tracking-widest bg-[#00F59B]/15 text-[#00F59B] border border-[#00F59B]/40">
+          Exhibition Live Poll
         </span>
-        <h2 className="text-4xl md:text-5xl font-black text-white mt-4">
-          Vote Best Course You Would Love To Explore
+        <h2 className="text-2xl sm:text-4xl md:text-5xl font-black text-white mt-3 sm:mt-4 leading-tight">
+          Vote Your Favorite 2026 Track
         </h2>
-        <p className="text-zinc-300 mt-2">
-          Tap your favorite course below. Results update live on the entrance screen!
+        <p className="text-zinc-300 text-sm sm:text-base mt-2.5 sm:mt-3 max-w-xl mx-auto">
+          Cast your live vote on Exhibition Day. Total votes cast:{" "}
+          <strong className="text-[#00F59B]">{totalVotes}</strong>
         </p>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        {projects.map((project) => {
-          const percentage =
-            totalVotes > 0 ? Math.round((project.votes / totalVotes) * 100) : 0;
-          const isSelected = votedId === project.id;
+      <div className="space-y-4">
+        {projects.map((proj) => {
+          const pct = totalVotes > 0 ? Math.round((proj.votes / totalVotes) * 100) : 0;
+          const isSelected = votedId === proj.id;
 
           return (
             <div
-              key={project.id}
-              onClick={() => handleVote(project.id)}
-              className={`relative overflow-hidden rounded-2xl p-6 border transition-all cursor-pointer ${
+              key={proj.id}
+              className={`rounded-2xl sm:rounded-3xl bg-zinc-950/95 border p-4 sm:p-6 transition ${
                 isSelected
-                  ? "border-[#00F59B] bg-zinc-900 shadow-[0_0_25px_rgba(0,245,155,0.2)]"
-                  : "border-white/15 bg-zinc-950/95 hover:border-white/40"
+                  ? "border-[#00F59B] shadow-[0_0_25px_rgba(0,245,155,0.16)]"
+                  : "border-white/10 hover:border-white/25"
               }`}
             >
-              <div
-                className="absolute inset-y-0 left-0 bg-gradient-to-r from-[#00F59B]/25 to-cyan-400/15 transition-all duration-700 ease-out"
-                style={{ width: `${percentage}%` }}
-              />
-
-              <div className="relative z-10 flex items-center justify-between">
-                <div>
-                  <span className="text-xs font-extrabold text-[#00F59B] uppercase tracking-wider">
-                    {project.team}
-                  </span>
-                  <h3 className="text-2xl font-black text-white mt-1">
-                    {project.name}
-                  </h3>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-base sm:text-xl font-black text-white">
+                      {proj.name}
+                    </h3>
+                    {isSelected && (
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#00F59B] text-[#050508]">
+                        Your Vote ✓
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs sm:text-sm text-zinc-400 mt-0.5">
+                    {proj.team} • <strong className="text-zinc-200">{proj.votes} votes</strong> ({pct}%)
+                  </p>
                 </div>
 
-                <div className="text-right">
-                  <span className="text-3xl font-black text-white">
-                    {percentage}%
-                  </span>
-                  <p className="text-xs text-zinc-300 font-semibold">{project.votes} votes</p>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => handleVote(proj.id)}
+                  className={`w-full sm:w-auto px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer shrink-0 ${
+                    isSelected
+                      ? "bg-[#00F59B] text-[#050508]"
+                      : "bg-zinc-900 text-white border border-white/15 hover:border-[#00F59B]"
+                  }`}
+                >
+                  {isSelected ? "Voted" : "Vote Track"}
+                </button>
               </div>
 
-              <div className="relative z-10 mt-4 text-sm font-bold text-zinc-200">
-                {isSelected
-                  ? "✓ Your vote is counted!"
-                  : votedId
-                  ? "Voting recorded"
-                  : "Click to vote →"}
+              {/* Progress Bar */}
+              <div className="w-full h-2.5 sm:h-3 rounded-full bg-zinc-900 overflow-hidden mt-3.5 sm:mt-4 border border-white/5">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#00F59B] to-cyan-400 transition-all duration-500"
+                  style={{ width: `${pct}%` }}
+                />
               </div>
             </div>
           );
         })}
       </div>
 
-      <div className="mt-8 flex items-center justify-end gap-3">
-        {confirmReset && (
-          <button
-            type="button"
-            onClick={() => setConfirmReset(false)}
-            className="text-xs text-zinc-400 hover:text-white cursor-pointer"
-          >
-            Cancel
-          </button>
-        )}
+      {/* Two-Click Admin Reset */}
+      <div className="mt-8 text-center">
         <button
           type="button"
-          onClick={handleResetPoll}
-          className={`px-3.5 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer ${
+          onClick={handleReset}
+          className={`px-4 py-2 rounded-full text-xs font-bold border transition cursor-pointer ${
             confirmReset
-              ? "bg-rose-500/20 text-rose-300 border-rose-500/50"
-              : "bg-zinc-950 text-zinc-500 border-white/10 hover:text-zinc-300"
+              ? "bg-rose-500 text-white border-rose-500"
+              : "bg-transparent text-zinc-500 border-white/10 hover:text-zinc-300"
           }`}
         >
-          {confirmReset ? "Click Again to Confirm Reset" : "Reset Poll"}
+          {confirmReset ? "Click Again to Confirm Poll Reset" : "Reset Exhibition Poll"}
         </button>
       </div>
     </section>
