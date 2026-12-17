@@ -103,13 +103,13 @@ export const beforeAfterProjects = [
     liveUrl: "https://kingswitchtechnologies.vercel.app",
   },
   {
-    student: "Kolawole B.O",
+    student: "Ibitoye Ashrof",
     track: "Conventional Web + UI/UX Track",
     beforeTitle: "Basic CSS Box Model",
     beforeImg: "/images/before-after/chidinma-before.png",
-    afterTitle: "My Portfolio",
+    afterTitle: "Bryant Website",
     afterImg: "/images/before-after/chidinma-after.png",
-    liveUrl: "https://portfolio-taupe-six-fyx8yctlfv.vercel.app",
+    liveUrl: "https://ashrof-work.vercel.app",
   },
 ];
 
